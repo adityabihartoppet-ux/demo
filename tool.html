@@ -1,0 +1,1573 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#3b82f6">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="description" content="All-in-One 100% Free & Private PDF, Image, Exam Form, QR & Office Studio in your browser.">
+    <title>Ultimate Multi-Tool Pro — PDF, Image, Exam & Office Suite</title>
+
+    <!-- FontAwesome & Google Fonts -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Core PDF & Archive Libraries -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.4.120/pdf.min.js"></script>
+    <script>
+        if (window.pdfjsLib) {
+            pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.4.120/pdf.worker.min.js';
+        }
+    </script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+
+    <!-- Image Cropping -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.5.13/cropper.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.5.13/cropper.min.js"></script>
+
+    <!-- Office, HTML Rendering & OCR Libraries -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+
+    <!-- QR Code Generator Library -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+    <style>
+        /* ================= DESIGN TOKENS ================= */
+        :root {
+            --bg-body: #f1f5f9;
+            --bg-surface: #ffffff;
+            --bg-subtle: #f8fafc;
+            --bg-muted: #e2e8f0;
+            --text-primary: #0f172a;
+            --text-secondary: #475569;
+            --text-muted: #64748b;
+            --border-color: #e2e8f0;
+            --border-strong: #cbd5e1;
+            --shadow-card: 0 10px 28px rgba(15, 23, 42, 0.06);
+            --shadow-hover: 0 14px 32px rgba(15, 23, 42, 0.11);
+            --shadow-nav: 0 2px 14px rgba(15, 23, 42, 0.06);
+            --purple: #8b5cf6;
+            --indigo: #6366f1;
+            --teal: #14b8a6;
+            --orange: #f97316;
+            --blue: #3b82f6;
+            --green: #10b981;
+            --red: #ef4444;
+            --pink: #ec4899;
+            --amber: #f59e0b;
+        }
+
+        body.dark-mode {
+            --bg-body: #0b1120;
+            --bg-surface: #1e293b;
+            --bg-subtle: #0f172a;
+            --bg-muted: #334155;
+            --text-primary: #f8fafc;
+            --text-secondary: #cbd5e1;
+            --text-muted: #94a3b8;
+            --border-color: #334155;
+            --border-strong: #475569;
+            --shadow-card: 0 12px 30px rgba(0, 0, 0, 0.35);
+            --shadow-hover: 0 16px 36px rgba(0, 0, 0, 0.45);
+            --shadow-nav: 0 2px 14px rgba(0, 0, 0, 0.4);
+        }
+
+        * { box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: var(--bg-body);
+            color: var(--text-primary);
+            margin: 0;
+            padding: 84px 16px 60px;
+            min-height: 100vh;
+            transition: background-color 0.25s ease, color 0.25s ease;
+        }
+
+        /* ================= TOP NAVBAR ================= */
+        .top-navbar {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 64px;
+            background: var(--bg-surface);
+            box-shadow: var(--shadow-nav);
+            border-bottom: 1px solid var(--border-color);
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 0 18px; z-index: 1000;
+        }
+        .nav-left, .nav-right { display: flex; align-items: center; gap: 10px; }
+
+        .brand-btn {
+            background: transparent; border: none; color: var(--text-primary);
+            font-size: 1.05rem; font-weight: 700; cursor: pointer;
+            display: inline-flex; align-items: center; gap: 8px;
+            padding: 6px 8px; margin: 0; width: auto; box-shadow: none;
+        }
+        .brand-btn:hover { transform: none; filter: none; color: var(--blue); }
+        .brand-btn i { color: var(--blue); font-size: 1.2rem; }
+
+        .icon-btn {
+            width: auto; margin: 0; padding: 9px 12px;
+            background: var(--bg-subtle); color: var(--text-primary);
+            border: 1px solid var(--border-color); box-shadow: none;
+            font-size: 15px; border-radius: 10px; cursor: pointer;
+            display: inline-flex; align-items: center; gap: 6px;
+        }
+        .icon-btn:hover { background: var(--bg-muted); transform: none; }
+
+        .nav-tabs { display: none; gap: 6px; align-items: center; }
+        .nav-tab {
+            background: transparent; color: var(--text-secondary);
+            border: 1px solid transparent; padding: 7px 12px; margin: 0;
+            font-size: 13px; font-weight: 600; border-radius: 9px;
+            width: auto; box-shadow: none; cursor: pointer;
+        }
+        .nav-tab:hover, .nav-tab.active {
+            background: var(--bg-subtle); color: var(--blue);
+            border-color: var(--border-color); transform: none;
+        }
+        @media (min-width: 860px) { .nav-tabs { display: flex; } }
+
+        /* ================= DRAWER ================= */
+        .drawer-overlay {
+            position: fixed; inset: 0; background: rgba(15, 23, 42, 0.52);
+            backdrop-filter: blur(2px); opacity: 0; pointer-events: none;
+            transition: opacity 0.25s ease; z-index: 1001;
+        }
+        .drawer-overlay.active { opacity: 1; pointer-events: all; }
+
+        .nav-drawer {
+            position: fixed; top: 0; left: -310px; width: 290px; height: 100vh;
+            background: var(--bg-surface); box-shadow: 4px 0 28px rgba(0,0,0,0.18);
+            transition: left 0.25s ease; z-index: 1002;
+            display: flex; flex-direction: column; padding: 18px; overflow-y: auto;
+        }
+        .nav-drawer.active { left: 0; }
+
+        .drawer-header {
+            display: flex; align-items: center; justify-content: space-between;
+            padding-bottom: 14px; border-bottom: 1px solid var(--border-color); margin-bottom: 14px;
+        }
+        .drawer-cat-title {
+            font-size: 11px; font-weight: 700; text-transform: uppercase;
+            letter-spacing: 0.7px; color: var(--text-muted); margin: 14px 0 6px 8px;
+        }
+        .drawer-item {
+            display: flex; align-items: center; gap: 11px; padding: 10px 12px;
+            border-radius: 10px; border: none; background: transparent;
+            color: var(--text-secondary); font-size: 13.5px; font-weight: 500;
+            cursor: pointer; width: 100%; text-align: left; margin: 0; box-shadow: none;
+            justify-content: flex-start;
+        }
+        .drawer-item i { width: 20px; text-align: center; font-size: 15px; }
+        .drawer-item:hover, .drawer-item.active {
+            background: var(--bg-subtle); color: var(--text-primary); transform: translateX(3px);
+        }
+
+        /* ================= MAIN WRAPPER & DASHBOARD ================= */
+        .app-main { max-width: 1280px; margin: 0 auto; width: 100%; }
+
+        .hero-box {
+            text-align: center; max-width: 780px; margin: 0 auto 28px;
+        }
+        .hero-box h1 {
+            font-size: clamp(1.55rem, 3.5vw, 2.35rem); margin: 0 0 8px;
+            font-weight: 700; line-height: 1.25;
+        }
+        .hero-box p {
+            color: var(--text-muted); margin: 0 0 18px; font-size: 14.5px;
+        }
+
+        .search-wrap {
+            position: relative; max-width: 540px; margin: 0 auto 16px;
+        }
+        .search-wrap i {
+            position: absolute; left: 16px; top: 50%; transform: translateY(-50%);
+            color: var(--text-muted); font-size: 15px; pointer-events: none;
+        }
+        .search-wrap input.search-input {
+            width: 100%; padding: 13px 16px 13px 44px; border-radius: 12px;
+            border: 1.5px solid var(--border-strong); background: var(--bg-surface);
+            color: var(--text-primary); font-size: 14.5px; font-family: inherit;
+            box-shadow: var(--shadow-card); outline: none;
+        }
+        .search-wrap input.search-input:focus { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(59,130,246,0.15); }
+
+        .cat-filter-pills {
+            display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-bottom: 26px;
+        }
+        .cat-pill {
+            width: auto; margin: 0; padding: 8px 15px; border-radius: 999px;
+            font-size: 13px; font-weight: 600; background: var(--bg-surface);
+            color: var(--text-secondary); border: 1.5px solid var(--border-color);
+            box-shadow: none; cursor: pointer;
+        }
+        .cat-pill.active, .cat-pill:hover {
+            background: var(--blue); color: #fff; border-color: var(--blue); transform: none;
+        }
+
+        /* Category Sections on Dashboard */
+        .dashboard-section { margin-bottom: 34px; }
+        .section-heading {
+            display: flex; align-items: center; gap: 10px; margin-bottom: 14px;
+            padding-bottom: 8px; border-bottom: 2px solid var(--border-color);
+        }
+        .section-heading h2 { margin: 0; font-size: 1.2rem; font-weight: 700; text-align: left; }
+        .section-pill {
+            font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 999px;
+            background: var(--bg-muted); color: var(--text-secondary);
+        }
+
+        .cards-grid {
+            display: grid; grid-template-columns: repeat(auto-fill, minmax(265px, 1fr));
+            gap: 18px;
+        }
+
+        .tool-card {
+            background: var(--bg-surface); border: 1px solid var(--border-color);
+            border-radius: 16px; padding: 20px; text-align: left; cursor: pointer;
+            box-shadow: var(--shadow-card); transition: all 0.22s ease;
+            display: flex; flex-direction: column; gap: 10px; position: relative;
+        }
+        .tool-card:hover {
+            transform: translateY(-4px); box-shadow: var(--shadow-hover);
+            border-color: var(--blue);
+        }
+        .tool-card-icon {
+            width: 46px; height: 46px; border-radius: 12px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 20px; color: #fff;
+        }
+        .tool-card h3 { margin: 0; font-size: 1rem; font-weight: 700; color: var(--text-primary); padding-right: 26px; }
+        .tool-card p { margin: 0; font-size: 12.8px; color: var(--text-muted); line-height: 1.48; }
+        .new-tag {
+            position: absolute; top: 14px; right: 44px;
+            font-size: 10px; font-weight: 700; text-transform: uppercase;
+            padding: 3px 8px; border-radius: 999px; background: rgba(16,185,129,0.14);
+            color: #059669;
+        }
+        .fav-btn {
+            position: absolute; top: 12px; right: 12px;
+            width: 28px; height: 28px; padding: 0; margin: 0;
+            border-radius: 8px; background: transparent; color: var(--text-muted);
+            border: none; box-shadow: none; font-size: 14px; cursor: pointer;
+            display: flex; align-items: center; justify-content: center; z-index: 3;
+        }
+        .fav-btn:hover { background: var(--bg-subtle); color: var(--amber); transform: scale(1.1); }
+        .fav-btn.pinned { color: var(--amber); }
+
+        /* ================= FOCUS MODE TOOL VIEW ================= */
+        .focus-topbar {
+            max-width: 960px; margin: 0 auto 16px;
+            display: flex; align-items: center; justify-content: space-between; gap: 10px;
+        }
+        .back-btn {
+            width: auto; margin: 0; padding: 9px 15px; font-size: 13.5px;
+            background: var(--bg-surface); color: var(--text-primary);
+            border: 1px solid var(--border-strong); box-shadow: var(--shadow-card);
+        }
+        .back-btn:hover { background: var(--bg-muted); color: var(--blue); }
+
+        .container {
+            background: var(--bg-surface); padding: 30px; border-radius: 18px;
+            box-shadow: var(--shadow-card); border: 1px solid var(--border-color);
+            width: 100%; max-width: 960px; margin: 0 auto 30px; text-align: center;
+        }
+
+        /* Wide PC / Tall Mobile Responsive Polish */
+        .wide-split {
+            display: grid; grid-template-columns: 1fr; gap: 22px; align-items: start;
+        }
+        @media (min-width: 900px) {
+            .wide-split { grid-template-columns: 1.15fr 1fr; }
+        }
+        @media (max-width: 640px) {
+            body { padding: 78px 12px 50px; }
+            .top-navbar { padding: 0 12px; }
+            .brand-btn { font-size: 0.95rem; }
+            .cards-grid { grid-template-columns: 1fr; gap: 14px; }
+            .tool-card { padding: 22px 18px; min-height: 138px; }
+            .container { padding: 20px 16px; border-radius: 16px; }
+            .upload-dashed-container { padding: 42px 16px; }
+            .workspace-box { padding: 16px 14px; }
+            button, .btn-link { padding: 14px 16px; font-size: 15px; }
+        }
+
+        /* Sign PDF Visual Stage */
+        .pdf-sign-stage {
+            position: relative; display: inline-block; max-width: 100%;
+            border: 1.5px solid var(--border-strong); border-radius: 10px;
+            overflow: hidden; background: #fff; box-shadow: var(--shadow-card);
+            touch-action: none; user-select: none;
+        }
+        #sign-pdf-canvas { display: block; max-width: 100%; height: auto; }
+        .sig-overlay-box {
+            position: absolute; border: 2px dashed var(--blue);
+            background: rgba(59, 130, 246, 0.08); cursor: move;
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            padding: 2px; border-radius: 4px; touch-action: none;
+        }
+        .sig-overlay-box img { width: 100%; height: auto; pointer-events: none; display: block; }
+        .sig-overlay-date {
+            font-size: 10px; font-weight: 700; color: #111827;
+            background: rgba(255,255,255,0.85); padding: 1px 4px; border-radius: 3px;
+        }
+
+        /* QR Code Output Box */
+        .qr-output-box {
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            padding: 24px; background: #ffffff; border: 1.5px solid var(--border-color);
+            border-radius: 14px; min-height: 280px; margin-top: 14px;
+        }
+        .qr-output-box img, .qr-output-box canvas { max-width: 260px; height: auto; }
+
+        /* Footer */
+        .site-footer {
+            max-width: 1280px; margin: 44px auto 0; padding: 24px 20px;
+            border-top: 1px solid var(--border-color); text-align: center;
+            color: var(--text-muted); font-size: 13px;
+            display: flex; flex-direction: column; align-items: center; gap: 10px;
+        }
+        .privacy-badge {
+            display: inline-flex; align-items: center; gap: 8px;
+            background: rgba(16, 185, 129, 0.12); color: #059669;
+            border: 1px solid rgba(16, 185, 129, 0.25);
+            padding: 6px 14px; border-radius: 999px; font-weight: 600; font-size: 12.5px;
+        }
+        body.dark-mode .privacy-badge { color: #34d399; }
+        .kbd-hint {
+            font-size: 11.5px; color: var(--text-muted); display: flex; gap: 12px; flex-wrap: wrap; justify-content: center;
+        }
+        .kbd-hint kbd {
+            background: var(--bg-surface); border: 1px solid var(--border-strong);
+            border-radius: 5px; padding: 1px 6px; font-family: monospace; font-size: 11px; color: var(--text-primary);
+        }
+
+        .tool-badge {
+            display: inline-flex; align-items: center; gap: 6px;
+            font-size: 11px; font-weight: 600; text-transform: uppercase;
+            letter-spacing: 0.6px; padding: 4px 11px; border-radius: 999px;
+            margin-bottom: 10px; background: var(--bg-subtle);
+            border: 1px solid var(--border-color); color: var(--text-muted);
+        }
+
+        h2 { margin: 0 0 16px; color: var(--text-primary); font-weight: 700; font-size: 1.55rem; }
+        h3 { color: var(--text-primary); margin: 0 0 12px; font-size: 1.05rem; font-weight: 600; text-align: left; }
+
+        /* ================= UPLOAD DROPZONE ================= */
+        .upload-dashed-container {
+            width: 100%; padding: 34px 20px; background-color: var(--bg-subtle);
+            border: 2px dashed var(--border-strong); border-radius: 14px;
+            text-align: center; cursor: pointer; transition: all 0.22s ease;
+        }
+        .upload-dashed-container h3 { text-align: center; margin-bottom: 4px; }
+        .upload-dashed-container:hover, .upload-dashed-container.dragover {
+            border-color: var(--blue); background: rgba(59, 130, 246, 0.06);
+        }
+        .upload-subtext { color: var(--text-muted); font-size: 13px; margin: 0; }
+        .upload-icon-large { font-size: 52px; color: var(--text-muted); margin-bottom: 10px; transition: 0.22s; }
+        .upload-dashed-container:hover .upload-icon-large { color: var(--blue); transform: scale(1.07); }
+        .file-name-display { font-size: 13.5px; color: var(--text-secondary); margin-top: 12px; font-weight: 500; }
+
+        /* ================= FORMS & INPUTS ================= */
+        .input-group { margin-top: 14px; text-align: left; }
+        .input-group label { display: block; font-size: 13px; margin-bottom: 6px; color: var(--text-secondary); font-weight: 600; }
+        .row { display: flex; gap: 12px; flex-wrap: wrap; }
+        .row .input-group { flex: 1; min-width: 130px; }
+
+        input[type="text"], input[type="number"], input[type="date"], select, textarea {
+            width: 100%; padding: 10px 12px; border: 1px solid var(--border-strong);
+            border-radius: 9px; font-size: 14px; color: var(--text-primary);
+            background: var(--bg-surface); font-family: inherit; transition: 0.2s;
+        }
+        input:focus, select:focus, textarea:focus {
+            outline: none; border-color: var(--blue); box-shadow: 0 0 0 3px rgba(59,130,246,0.15);
+        }
+        input[type="color"] {
+            width: 100%; height: 42px; border: 1px solid var(--border-strong);
+            border-radius: 9px; padding: 2px; cursor: pointer; background: var(--bg-surface);
+        }
+        input[type="range"] { width: 100%; cursor: pointer; accent-color: var(--blue); }
+
+        .checkbox-group {
+            display: flex; align-items: center; gap: 10px; margin-top: 14px;
+            font-size: 13.5px; color: var(--text-secondary); background: var(--bg-subtle);
+            padding: 11px 12px; border-radius: 9px; border: 1px solid var(--border-color); font-weight: 500;
+        }
+        .checkbox-group input { width: 18px; height: 18px; cursor: pointer; accent-color: var(--blue); }
+
+        /* ================= BUTTONS ================= */
+        button, .btn-link {
+            width: 100%; padding: 13px 16px; margin-top: 16px;
+            background-color: var(--blue); color: #fff; border: none;
+            border-radius: 10px; font-size: 14.5px; cursor: pointer; font-weight: 600;
+            transition: all 0.2s ease; box-shadow: 0 4px 12px rgba(59,130,246,0.22);
+            display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+            text-decoration: none; font-family: inherit;
+        }
+        button:hover, .btn-link:hover { filter: brightness(0.93); transform: translateY(-1px); }
+        button:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+
+        .btn-success { background-color: var(--green); box-shadow: 0 4px 12px rgba(16,185,129,0.22); }
+        .btn-danger { background-color: var(--red); box-shadow: 0 4px 12px rgba(239,68,68,0.22); }
+        .btn-pdf { background-color: var(--purple); box-shadow: 0 4px 12px rgba(139,92,246,0.22); }
+        .btn-indigo { background-color: var(--indigo); box-shadow: 0 4px 12px rgba(99,102,241,0.22); }
+        .btn-teal { background-color: var(--teal); box-shadow: 0 4px 12px rgba(20,184,166,0.22); }
+        .btn-compress { background-color: var(--orange); box-shadow: 0 4px 12px rgba(249,115,22,0.22); }
+        .btn-pink { background-color: var(--pink); box-shadow: 0 4px 12px rgba(236,72,153,0.22); }
+        .btn-amber { background-color: var(--amber); color: #111827; box-shadow: 0 4px 12px rgba(245,158,11,0.22); }
+        .btn-secondary {
+            background-color: var(--bg-subtle); color: var(--text-primary);
+            border: 1px solid var(--border-strong); box-shadow: none;
+        }
+        .btn-sm { padding: 8px 12px; font-size: 12.5px; margin-top: 0; width: auto; }
+
+        .action-bar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; }
+        .action-bar-group { display: flex; gap: 8px; flex-wrap: wrap; }
+
+        .workspace-box {
+            background: var(--bg-surface); padding: 20px; border-radius: 14px;
+            border: 1px solid var(--border-color); margin-top: 16px; text-align: left;
+        }
+        .hidden { display: none !important; }
+        .preview-img { max-width: 100%; border-radius: 10px; box-shadow: 0 4px 14px rgba(0,0,0,0.12); display: block; margin: 0 auto; }
+        .info-text {
+            font-size: 13.5px; color: var(--text-secondary); margin-top: 14px;
+            background: var(--bg-subtle); border: 1px solid var(--border-color);
+            padding: 12px; border-radius: 10px; font-weight: 500; text-align: center;
+        }
+
+        /* ================= THUMBNAIL & OUTPUT GRIDS ================= */
+        .sortable-hint { font-size: 12px; color: var(--text-muted); margin: 0 0 12px; display: flex; align-items: center; gap: 6px; }
+        .thumb-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(135px, 1fr)); gap: 12px; margin-bottom: 16px; }
+        .thumb-card {
+            background: var(--bg-subtle); border: 1.5px solid var(--border-color);
+            border-radius: 11px; padding: 9px; display: flex; flex-direction: column;
+            align-items: center; gap: 7px; position: relative; cursor: grab; user-select: none;
+        }
+        .thumb-card.dragging { opacity: 0.45; border-style: dashed; border-color: var(--blue); }
+        .thumb-card.drag-over { border-color: var(--purple); transform: scale(1.03); }
+        .thumb-badge {
+            position: absolute; top: 6px; left: 6px; background: rgba(15,23,42,0.82);
+            color: #fff; font-size: 11px; font-weight: 600; padding: 2px 7px; border-radius: 6px; z-index: 2;
+        }
+        .thumb-img-wrap {
+            width: 100%; height: 122px; background: #fff; border-radius: 7px;
+            border: 1px solid var(--border-color); display: flex; align-items: center; justify-content: center; overflow: hidden;
+        }
+        .thumb-img-wrap img { max-width: 100%; max-height: 100%; object-fit: contain; pointer-events: none; transition: transform 0.2s; }
+        .thumb-label { font-size: 11.5px; font-weight: 600; color: var(--text-secondary); width: 100%; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .thumb-controls { display: flex; width: 100%; gap: 4px; }
+        .mini-btn {
+            margin: 0; padding: 5px 0; flex: 1; font-size: 11.5px; border-radius: 6px;
+            background: var(--bg-surface); color: var(--text-secondary);
+            border: 1px solid var(--border-color); box-shadow: none;
+        }
+        .mini-btn:hover { background: var(--bg-muted); color: var(--text-primary); transform: none; }
+        .mini-btn.del:hover { background: #fee2e2; color: #dc2626; border-color: #fecaca; }
+
+        .pages-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(145px, 1fr)); gap: 14px; margin-top: 16px; }
+        .page-card {
+            background: var(--bg-subtle); border: 1px solid var(--border-color);
+            border-radius: 10px; padding: 10px; display: flex; flex-direction: column; align-items: center; gap: 8px;
+        }
+        .page-card img { width: 100%; height: 155px; object-fit: contain; background: #fff; border-radius: 6px; border: 1px solid var(--border-color); }
+        .page-card span { font-size: 12px; font-weight: 600; color: var(--text-secondary); }
+        .page-card a { margin-top: 0; padding: 7px 10px; font-size: 12px; box-shadow: none; }
+
+        /* ================= PHOTO EDITOR & SIGNATURE PAD ================= */
+        .preset-pills { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+        .preset-pill {
+            width: auto; margin: 0; padding: 7px 12px; font-size: 12px; font-weight: 600;
+            border-radius: 999px; background: var(--bg-subtle); color: var(--text-secondary);
+            border: 1.5px solid var(--border-strong); box-shadow: none;
+        }
+        .preset-pill:hover { border-color: var(--blue); color: var(--blue); transform: none; }
+        .preset-pill.active { background: var(--blue); color: #fff; border-color: var(--blue); }
+        .preset-note {
+            font-size: 12.5px; color: var(--blue); background: rgba(59,130,246,0.08);
+            border: 1px solid rgba(59,130,246,0.25); padding: 8px 12px; border-radius: 8px; margin-bottom: 14px; font-weight: 500;
+        }
+        .img-container { width: 100%; max-height: 380px; margin-bottom: 14px; background: var(--bg-muted); border-radius: 10px; overflow: hidden; }
+        .img-container img { max-width: 100%; display: block; }
+        .crop-toolbar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+        .crop-toolbar button { flex: 1; min-width: 90px; margin-top: 0; padding: 8px 10px; font-size: 12.5px; }
+
+        .sig-canvas-wrap {
+            width: 100%; background: #ffffff; border: 2px dashed var(--border-strong);
+            border-radius: 12px; overflow: hidden; touch-action: none; position: relative;
+        }
+        #sig-canvas { display: block; width: 100%; height: 220px; cursor: crosshair; }
+
+        /* ================= RENAMER & OFFICE PREVIEW ================= */
+        .rename-list { display: flex; flex-direction: column; gap: 10px; margin-top: 14px; }
+        .rename-row {
+            display: grid; grid-template-columns: 1fr 110px auto; gap: 8px; align-items: center;
+            background: var(--bg-subtle); padding: 10px; border-radius: 10px; border: 1px solid var(--border-color);
+        }
+        @media (max-width: 560px) {
+            .rename-row { grid-template-columns: 1fr 90px; }
+            .rename-row .btn-sm { grid-column: 1 / -1; width: 100%; }
+        }
+
+        .progress-bar-wrap {
+            width: 100%; height: 10px; background: var(--bg-muted);
+            border-radius: 999px; overflow: hidden; margin-top: 12px;
+        }
+        .progress-bar-fill {
+            height: 100%; width: 0%; background: var(--blue); transition: width 0.2s ease;
+        }
+
+        /* Offscreen render stage for DOCX/XLSX/PPTX -> PDF */
+        #render-stage {
+            position: fixed; left: -99999px; top: 0; width: 794px;
+            background: #ffffff; color: #111827; padding: 36px; font-family: Arial, sans-serif;
+            line-height: 1.5; font-size: 14px; z-index: -1;
+        }
+        #render-stage table { border-collapse: collapse; width: 100%; margin: 12px 0; font-size: 12px; }
+        #render-stage th, #render-stage td { border: 1px solid #cbd5e1; padding: 6px 8px; text-align: left; }
+        #render-stage th { background: #f1f5f9; font-weight: bold; }
+        #render-stage img { max-width: 100%; height: auto; }
+
+        /* Toast */
+        .toast {
+            position: fixed; bottom: 22px; right: 22px; background: #0f172a; color: #fff;
+            padding: 12px 18px; border-radius: 10px; font-size: 13.5px; font-weight: 500;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.22); transform: translateY(100px); opacity: 0;
+            transition: all 0.28s ease; z-index: 2000; display: flex; align-items: center; gap: 9px; max-width: 330px;
+        }
+        .toast.show { transform: translateY(0); opacity: 1; }
+    </style>
+</head>
+<body>
+
+<!-- ================= TOP NAVBAR ================= -->
+<header class="top-navbar">
+    <div class="nav-left">
+        <button id="open-drawer-btn" class="icon-btn" aria-label="Open Menu">
+            <i class="fa-solid fa-bars"></i>
+        </button>
+        <button id="brand-home-btn" class="brand-btn" title="Go to Home Dashboard">
+            <i class="fa-solid fa-toolbox"></i> Ultimate Multi-Tool Pro
+        </button>
+    </div>
+
+    <div class="nav-tabs">
+        <button class="nav-tab active" data-nav-cat="all"><i class="fa-solid fa-house"></i> Home</button>
+        <button class="nav-tab" data-nav-cat="pdf"><i class="fa-solid fa-file-pdf"></i> PDF Tools</button>
+        <button class="nav-tab" data-nav-cat="image"><i class="fa-solid fa-image"></i> Image &amp; Exam</button>
+        <button class="nav-tab" data-nav-cat="docs"><i class="fa-solid fa-file-word"></i> Docs &amp; Utilities</button>
+    </div>
+
+    <div class="nav-right">
+        <button id="lang-toggle-btn" class="icon-btn" title="Switch Language (English / Hindi)" style="font-size:12.5px; font-weight:700;">
+            <i class="fa-solid fa-language"></i> <span id="lang-label">EN</span>
+        </button>
+        <button id="theme-toggle-btn" class="icon-btn" title="Toggle Dark/Light Mode" aria-label="Toggle Theme">
+            <i class="fa-solid fa-moon"></i>
+        </button>
+    </div>
+</header>
+
+<!-- ================= CATEGORIZED NAVIGATION DRAWER ================= -->
+<div id="drawer-overlay" class="drawer-overlay"></div>
+<nav id="nav-drawer" class="nav-drawer">
+    <div class="drawer-header">
+        <strong><i class="fa-solid fa-compass" style="color:var(--blue); margin-right:6px;"></i> All Tools (16)</strong>
+        <button id="close-drawer-btn" class="icon-btn" aria-label="Close Menu"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+
+    <button class="drawer-item" data-open-tool="dashboard"><i class="fa-solid fa-house" style="color:var(--blue);"></i> Dashboard Home</button>
+
+    <div class="drawer-cat-title">PDF Tools (8)</div>
+    <button class="drawer-item" data-open-tool="tool-img-to-pdf"><i class="fa-solid fa-file-pdf" style="color:var(--purple);"></i> Image to PDF Maker</button>
+    <button class="drawer-item" data-open-tool="tool-pdf-merger"><i class="fa-solid fa-layer-group" style="color:var(--indigo);"></i> PDF Merger &amp; Manager</button>
+    <button class="drawer-item" data-open-tool="tool-pdf-splitter"><i class="fa-solid fa-scissors" style="color:var(--pink);"></i> PDF Splitter / Extractor</button>
+    <button class="drawer-item" data-open-tool="tool-pdf-watermark"><i class="fa-solid fa-stamp" style="color:var(--amber);"></i> Watermark &amp; Page No.</button>
+    <button class="drawer-item" data-open-tool="tool-sign-pdf"><i class="fa-solid fa-file-signature" style="color:var(--blue);"></i> Sign PDF Directly</button>
+    <button class="drawer-item" data-open-tool="tool-pdf-to-img"><i class="fa-solid fa-images" style="color:var(--teal);"></i> PDF to Image Converter</button>
+    <button class="drawer-item" data-open-tool="tool-pdf-to-text"><i class="fa-solid fa-file-lines" style="color:var(--green);"></i> PDF to Text / Word</button>
+    <button class="drawer-item" data-open-tool="tool-pdf-compress"><i class="fa-solid fa-file-zipper" style="color:var(--orange);"></i> PDF Compressor</button>
+
+    <div class="drawer-cat-title">Image &amp; Exam Tools (5)</div>
+    <button class="drawer-item" data-open-tool="tool-photo-editor"><i class="fa-solid fa-id-card" style="color:var(--blue);"></i> Photo Editor &amp; Exam Presets</button>
+    <button class="drawer-item" data-open-tool="tool-passport-sheet"><i class="fa-solid fa-table-cells" style="color:var(--pink);"></i> Passport Print Sheet (A4/4×6)</button>
+    <button class="drawer-item" data-open-tool="tool-signature-pad"><i class="fa-solid fa-signature" style="color:var(--indigo);"></i> Digital Signature Pad</button>
+    <button class="drawer-item" data-open-tool="tool-bulk-img"><i class="fa-solid fa-arrows-rotate" style="color:var(--teal);"></i> Bulk Image Converter</button>
+    <button class="drawer-item" data-open-tool="tool-ocr"><i class="fa-solid fa-font" style="color:var(--green);"></i> Image to Text (OCR)</button>
+
+    <div class="drawer-cat-title">Docs, Slides &amp; Utilities (3)</div>
+    <button class="drawer-item" data-open-tool="tool-office-pdf"><i class="fa-solid fa-file-powerpoint" style="color:var(--red);"></i> Docs, Slides &amp; Files to PDF</button>
+    <button class="drawer-item" data-open-tool="tool-renamer"><i class="fa-solid fa-i-cursor" style="color:var(--purple);"></i> File Renamer &amp; Extension</button>
+    <button class="drawer-item" data-open-tool="tool-qr-gen"><i class="fa-solid fa-qrcode" style="color:var(--blue);"></i> QR Code Generator (UPI/Wi-Fi)</button>
+</nav>
+
+<!-- ================= TOAST ================= -->
+<div id="toast" class="toast"><i class="fa-solid fa-circle-info"></i> <span id="toast-msg"></span></div>
+
+<!-- ================= MAIN APP CONTAINER ================= -->
+<main class="app-main">
+
+    <!-- ==================== DASHBOARD VIEW ==================== -->
+    <div id="dashboard-view">
+        <div class="hero-box">
+            <h1 id="hero-title">All-in-One PDF, Image, Exam &amp; Office Studio</h1>
+            <p id="hero-sub">100% Free &amp; Private — All your files are processed locally inside your browser.</p>
+            <div class="search-wrap">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <input type="text" id="tool-search" class="search-input" placeholder="Search 16 tools... (Press '/' to focus — e.g. Passport, Sign, QR, PPTX)">
+            </div>
+            <div class="cat-filter-pills">
+                <button class="cat-pill active" data-cat="all">All Tools (16)</button>
+                <button class="cat-pill" data-cat="pdf">📄 PDF Tools (8)</button>
+                <button class="cat-pill" data-cat="image">🖼️ Image &amp; Exam (5)</button>
+                <button class="cat-pill" data-cat="docs">📁 Docs &amp; Utilities (3)</button>
+            </div>
+        </div>
+
+        <!-- PINNED / FAVORITES QUICK ACCESS -->
+        <div id="pinned-section" class="dashboard-section hidden">
+            <div class="section-heading">
+                <i class="fa-solid fa-star" style="color:var(--amber); font-size:1.25rem;"></i>
+                <h2 id="sec-pinned-title">Quick Access (Pinned Tools)</h2>
+                <span class="section-pill" id="pinned-count-pill">0</span>
+            </div>
+            <div id="pinned-cards-grid" class="cards-grid"></div>
+        </div>
+
+        <!-- SECTION 1: PDF TOOLS -->
+        <div class="dashboard-section" data-section-cat="pdf">
+            <div class="section-heading">
+                <i class="fa-solid fa-file-pdf" style="color:var(--purple); font-size:1.3rem;"></i>
+                <h2 id="sec-pdf-title">PDF Tools</h2>
+                <span class="section-pill">8 Tools</span>
+            </div>
+            <div class="cards-grid">
+                <div class="tool-card" data-open-tool="tool-img-to-pdf" data-keywords="image to pdf jpg png photos reorder">
+                    <div class="tool-card-icon" style="background:var(--purple);"><i class="fa-solid fa-file-pdf"></i></div>
+                    <h3>Image to PDF Maker</h3>
+                    <p>Combine multiple images into a clean PDF with drag-to-reorder previews.</p>
+                </div>
+                <div class="tool-card" data-open-tool="tool-pdf-merger" data-keywords="merge pdf combine join rotate delete pages">
+                    <div class="tool-card-icon" style="background:var(--indigo);"><i class="fa-solid fa-layer-group"></i></div>
+                    <h3>PDF Merger &amp; Manager</h3>
+                    <p>Merge multiple PDFs, reorder, rotate 90°, or delete pages losslessly.</p>
+                </div>
+                <div class="tool-card" data-open-tool="tool-pdf-splitter" data-keywords="split pdf extract pages range cut">
+                    <div class="tool-card-icon" style="background:var(--pink);"><i class="fa-solid fa-scissors"></i></div>
+                    <h3>PDF Splitter &amp; Extractor</h3>
+                    <p>Extract custom page ranges (e.g. 1-5, 8, 12-15) into a new PDF.</p>
+                </div>
+                <div class="tool-card" data-open-tool="tool-pdf-watermark" data-keywords="watermark page numbers pdf stamp">
+                    <div class="tool-card-icon" style="background:var(--amber);"><i class="fa-solid fa-stamp"></i></div>
+                    <h3>Watermark &amp; Page Numbers</h3>
+                    <p>Stamp custom diagonal watermarks and automatic page numbers on PDFs.</p>
+                </div>
+                <div class="tool-card" data-open-tool="tool-sign-pdf" data-keywords="sign pdf signature e-sign draw place stamp">
+                    <span class="new-tag">New</span>
+                    <div class="tool-card-icon" style="background:var(--blue);"><i class="fa-solid fa-file-signature"></i></div>
+                    <h3>Sign PDF Directly</h3>
+                    <p>Draw or upload your signature, drag to place it on any PDF page &amp; save.</p>
+                </div>
+                <div class="tool-card" data-open-tool="tool-pdf-to-img" data-keywords="pdf to image jpg png zip extract">
+                    <div class="tool-card-icon" style="background:var(--teal);"><i class="fa-solid fa-images"></i></div>
+                    <h3>PDF to Image Converter</h3>
+                    <p>Convert every PDF page into HD JPG/PNG images with 1-click ZIP download.</p>
+                </div>
+                <div class="tool-card" data-open-tool="tool-pdf-to-text" data-keywords="pdf to text word doc extract copy editable">
+                    <span class="new-tag">New</span>
+                    <div class="tool-card-icon" style="background:var(--green);"><i class="fa-solid fa-file-lines"></i></div>
+                    <h3>PDF to Text / Word (.doc)</h3>
+                    <p>Extract editable text from any PDF and export as .TXT or MS Word .DOC.</p>
+                </div>
+                <div class="tool-card" data-open-tool="tool-pdf-compress" data-keywords="compress pdf reduce size mb kb">
+                    <div class="tool-card-icon" style="background:var(--orange);"><i class="fa-solid fa-file-zipper"></i></div>
+                    <h3>PDF Resizer &amp; Compressor</h3>
+                    <p>Reduce heavy PDF file sizes for smooth online portal &amp; email uploads.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- SECTION 2: IMAGE & EXAM TOOLS -->
+        <div class="dashboard-section" data-section-cat="image">
+            <div class="section-heading">
+                <i class="fa-solid fa-image" style="color:var(--blue); font-size:1.3rem;"></i>
+                <h2 id="sec-img-title">Image &amp; Exam Form Tools</h2>
+                <span class="section-pill">5 Tools</span>
+            </div>
+            <div class="cards-grid">
+                <div class="tool-card" data-open-tool="tool-photo-editor" data-keywords="photo editor passport ssc upsc dop name date 300 dpi resize crop magic scan">
+                    <span class="new-tag">Magic Scan</span>
+                    <div class="tool-card-icon" style="background:var(--blue);"><i class="fa-solid fa-id-card"></i></div>
+                    <h3>Photo Editor &amp; Exam Presets</h3>
+                    <p>Passport/Signature presets, DOP strip, Magic Doc Scan &amp; True 300 DPI.</p>
+                </div>
+                <div class="tool-card" data-open-tool="tool-passport-sheet" data-keywords="passport photo print sheet a4 4x6 copies studio grid">
+                    <span class="new-tag">New</span>
+                    <div class="tool-card-icon" style="background:var(--pink);"><i class="fa-solid fa-table-cells"></i></div>
+                    <h3>Passport Print Sheet Maker</h3>
+                    <p>Arrange 6, 8, 12 or 30 passport photos onto 4×6 or A4 print-ready sheets.</p>
+                </div>
+                <div class="tool-card" data-open-tool="tool-signature-pad" data-keywords="signature pad draw sign png jpg 20kb">
+                    <div class="tool-card-icon" style="background:var(--indigo);"><i class="fa-solid fa-signature"></i></div>
+                    <h3>Digital Signature Pad</h3>
+                    <p>Draw smooth signatures and save as Transparent PNG or &lt;20KB Exam JPG.</p>
+                </div>
+                <div class="tool-card" data-open-tool="tool-bulk-img" data-keywords="bulk image converter webp jpg png zip format">
+                    <div class="tool-card-icon" style="background:var(--teal);"><i class="fa-solid fa-arrows-rotate"></i></div>
+                    <h3>Bulk Image Format Converter</h3>
+                    <p>Convert WebP, PNG &amp; JPG images in bulk with instant ZIP download.</p>
+                </div>
+                <div class="tool-card" data-open-tool="tool-ocr" data-keywords="ocr image to text hindi english extract copy">
+                    <div class="tool-card-icon" style="background:var(--green);"><i class="fa-solid fa-font"></i></div>
+                    <h3>Image to Text (OCR)</h3>
+                    <p>Extract editable English &amp; Hindi text from photos, notes &amp; screenshots.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- SECTION 3: DOCS, SLIDES & DAILY UTILITIES -->
+        <div class="dashboard-section" data-section-cat="docs">
+            <div class="section-heading">
+                <i class="fa-solid fa-file-word" style="color:var(--red); font-size:1.3rem;"></i>
+                <h2 id="sec-docs-title">Docs, Slides &amp; Daily Utilities</h2>
+                <span class="section-pill">3 Tools</span>
+            </div>
+            <div class="cards-grid">
+                <div class="tool-card" data-open-tool="tool-office-pdf" data-keywords="docx word pptx powerpoint slides excel xlsx csv txt md html to pdf">
+                    <div class="tool-card-icon" style="background:var(--red);"><i class="fa-solid fa-file-powerpoint"></i></div>
+                    <h3>Docs, Slides &amp; Files to PDF</h3>
+                    <p>Convert Word (.docx), PowerPoint (.pptx), Excel, CSV, TXT &amp; HTML to PDF.</p>
+                </div>
+                <div class="tool-card" data-open-tool="tool-renamer" data-keywords="rename file extension changer bulk zip json csv txt">
+                    <div class="tool-card-icon" style="background:var(--purple);"><i class="fa-solid fa-i-cursor"></i></div>
+                    <h3>File Renamer &amp; Extension</h3>
+                    <p>Rename single or bulk files &amp; extensions with 1-click ZIP export.</p>
+                </div>
+                <div class="tool-card" data-open-tool="tool-qr-gen" data-keywords="qr code generator upi payment wifi link png">
+                    <span class="new-tag">New</span>
+                    <div class="tool-card-icon" style="background:var(--blue);"><i class="fa-solid fa-qrcode"></i></div>
+                    <h3>QR Code Generator</h3>
+                    <p>Create HD PNG QR codes for Website Links, UPI Payments &amp; Wi-Fi login.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== FOCUS MODE TOP BAR ==================== -->
+    <div id="focus-topbar" class="focus-topbar hidden">
+        <button id="back-to-dashboard-btn" class="back-btn">
+            <i class="fa-solid fa-arrow-left"></i> Back to All Tools
+        </button>
+        <span id="focus-category-label" class="section-pill">Tool</span>
+    </div>
+
+    <!-- ======================================================================= -->
+    <!-- TOOL 1: IMAGE TO PDF MAKER                                              -->
+    <!-- ======================================================================= -->
+    <section class="container tool-panel hidden" id="tool-img-to-pdf" data-cat-label="PDF Tools">
+        <span class="tool-badge"><i class="fa-solid fa-file-pdf" style="color:var(--purple);"></i> PDF Tools</span>
+        <h2>Image to PDF Maker</h2>
+        <input type="file" id="pdf-upload" accept="image/*" multiple class="hidden">
+
+        <div class="upload-dashed-container" id="pdf-dropzone">
+            <div class="upload-icon-large"><i class="fa-solid fa-file-pdf"></i></div>
+            <h3>Click or Drag &amp; Drop Images</h3>
+            <p class="upload-subtext">Preview thumbnails, drag to reorder &amp; export clean PDF</p>
+        </div>
+        <p id="pdf-file-name-display" class="file-name-display"></p>
+
+        <div id="pdf-options" class="workspace-box hidden">
+            <div class="action-bar">
+                <h3 style="margin:0;">Page Order &amp; Preview</h3>
+                <div class="action-bar-group">
+                    <button type="button" id="pdf-add-more-btn" class="btn-secondary btn-sm"><i class="fa-solid fa-plus"></i> Add More</button>
+                    <button type="button" id="pdf-clear-all-btn" class="btn-danger btn-sm"><i class="fa-solid fa-trash"></i> Clear</button>
+                </div>
+            </div>
+            <p class="sortable-hint"><i class="fa-solid fa-arrows-up-down-left-right"></i> Drag thumbnails or use ← / → buttons to reorder.</p>
+            <div id="pdf-img-grid" class="thumb-grid"></div>
+
+            <h3>PDF Settings</h3>
+            <div class="row">
+                <div class="input-group">
+                    <label>Page Size</label>
+                    <select id="pdf-page-size">
+                        <option value="a4">A4 (Standard)</option>
+                        <option value="letter">Letter</option>
+                        <option value="fit">Fit to Image Size</option>
+                    </select>
+                </div>
+                <div class="input-group">
+                    <label>Orientation</label>
+                    <select id="pdf-orientation">
+                        <option value="p">Portrait</option>
+                        <option value="l">Landscape</option>
+                    </select>
+                </div>
+                <div class="input-group">
+                    <label>Margin</label>
+                    <select id="pdf-margin">
+                        <option value="0">No Margin</option>
+                        <option value="10">Small (10mm)</option>
+                        <option value="20">Large (20mm)</option>
+                    </select>
+                </div>
+            </div>
+            <div class="input-group">
+                <label>Output File Name</label>
+                <input type="text" id="pdf-out-name" value="Generated_Images" placeholder="Enter filename">
+            </div>
+            <button id="generate-pdf-btn" class="btn-pdf"><i class="fa-solid fa-file-export"></i> Generate &amp; Download PDF</button>
+            <p id="pdf-status" class="info-text hidden"></p>
+        </div>
+    </section>
+
+    <!-- ======================================================================= -->
+    <!-- TOOL 2: PDF MERGER & PAGE MANAGER                                       -->
+    <!-- ======================================================================= -->
+    <section class="container tool-panel hidden" id="tool-pdf-merger" data-cat-label="PDF Tools">
+        <span class="tool-badge"><i class="fa-solid fa-layer-group" style="color:var(--indigo);"></i> PDF Tools • Lossless</span>
+        <h2>PDF Merger &amp; Page Manager</h2>
+        <input type="file" id="merger-upload" accept="application/pdf" multiple class="hidden">
+
+        <div class="upload-dashed-container" id="merger-dropzone">
+            <div class="upload-icon-large"><i class="fa-solid fa-layer-group"></i></div>
+            <h3>Upload 1 or Multiple PDFs</h3>
+            <p class="upload-subtext">Merge PDFs, drag to reorder pages, rotate 90° or delete unwanted pages</p>
+        </div>
+        <p id="merger-file-name-display" class="file-name-display"></p>
+        <p id="merger-load-status" class="info-text hidden"></p>
+
+        <div id="merger-workspace" class="workspace-box hidden">
+            <div class="action-bar">
+                <h3 style="margin:0;">Manage Pages (<span id="merger-page-count">0</span>)</h3>
+                <div class="action-bar-group">
+                    <button type="button" id="merger-add-more-btn" class="btn-secondary btn-sm"><i class="fa-solid fa-plus"></i> Add PDF</button>
+                    <button type="button" id="merger-clear-btn" class="btn-danger btn-sm"><i class="fa-solid fa-trash"></i> Clear All</button>
+                </div>
+            </div>
+            <p class="sortable-hint"><i class="fa-solid fa-hand-pointer"></i> Drag pages to reorder, rotate 90°, or delete extra pages.</p>
+            <div id="merger-pages-grid" class="thumb-grid"></div>
+            <div class="input-group">
+                <label>Output File Name</label>
+                <input type="text" id="merger-out-name" value="Merged_Document" placeholder="Merged_Document">
+            </div>
+            <button id="merge-save-btn" class="btn-indigo"><i class="fa-solid fa-object-group"></i> Merge &amp; Download Final PDF</button>
+            <p id="merger-status" class="info-text hidden"></p>
+            <div id="merger-result" class="hidden">
+                <a id="download-merged-pdf" class="btn-link btn-success" href="" download="Merged_Document.pdf"><i class="fa-solid fa-download"></i> Download Merged PDF</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- ======================================================================= -->
+    <!-- TOOL 3: PDF SPLITTER & PAGE EXTRACTOR                                   -->
+    <!-- ======================================================================= -->
+    <section class="container tool-panel hidden" id="tool-pdf-splitter" data-cat-label="PDF Tools">
+        <span class="tool-badge"><i class="fa-solid fa-scissors" style="color:var(--pink);"></i> PDF Tools • Custom Range</span>
+        <h2>PDF Splitter &amp; Page Extractor</h2>
+        <input type="file" id="splitter-upload" accept="application/pdf" class="hidden">
+
+        <div class="upload-dashed-container" id="splitter-dropzone">
+            <div class="upload-icon-large"><i class="fa-solid fa-scissors"></i></div>
+            <h3>Upload PDF to Split / Extract</h3>
+            <p class="upload-subtext">Extract specific pages like "1-3, 5, 8-10" into a fresh PDF</p>
+        </div>
+        <p id="splitter-file-info" class="file-name-display"></p>
+
+        <div id="splitter-workspace" class="workspace-box hidden">
+            <div class="input-group">
+                <label>Enter Page Range (Total Pages: <span id="splitter-total-pages">0</span>)</label>
+                <input type="text" id="splitter-range" placeholder="Example: 1-3, 5, 8-10">
+            </div>
+            <div class="input-group">
+                <label>Output File Name</label>
+                <input type="text" id="splitter-out-name" value="Extracted_Pages">
+            </div>
+            <button id="split-pdf-btn" class="btn-pink"><i class="fa-solid fa-scissors"></i> Extract Pages &amp; Download PDF</button>
+            <p id="splitter-status" class="info-text hidden"></p>
+        </div>
+    </section>
+
+    <!-- ======================================================================= -->
+    <!-- TOOL 4: PDF WATERMARK & PAGE NUMBERS                                    -->
+    <!-- ======================================================================= -->
+    <section class="container tool-panel hidden" id="tool-pdf-watermark" data-cat-label="PDF Tools">
+        <span class="tool-badge"><i class="fa-solid fa-stamp" style="color:var(--amber);"></i> PDF Tools • Branding</span>
+        <h2>PDF Watermark &amp; Page Numbers</h2>
+        <input type="file" id="wm-upload" accept="application/pdf" class="hidden">
+
+        <div class="upload-dashed-container" id="wm-dropzone">
+            <div class="upload-icon-large"><i class="fa-solid fa-stamp"></i></div>
+            <h3>Upload PDF for Watermark / Page Numbers</h3>
+            <p class="upload-subtext">Add diagonal watermark text and automatic "Page X of Y" footer</p>
+        </div>
+        <p id="wm-file-info" class="file-name-display"></p>
+
+        <div id="wm-workspace" class="workspace-box hidden">
+            <div class="input-group">
+                <label>Watermark Text (Leave empty if you only want page numbers)</label>
+                <input type="text" id="wm-text" placeholder="e.g. CONFIDENTIAL or Your Name">
+            </div>
+            <div class="row">
+                <div class="input-group">
+                    <label>Watermark Color</label>
+                    <select id="wm-color">
+                        <option value="gray">Gray (Professional)</option>
+                        <option value="red">Red (Urgent/Stamp)</option>
+                        <option value="blue">Blue (Academic)</option>
+                    </select>
+                </div>
+                <div class="input-group">
+                    <label>Font Size: <span id="wm-size-val">44</span>px</label>
+                    <input type="range" id="wm-size" min="18" max="80" value="44">
+                </div>
+                <div class="input-group">
+                    <label>Opacity: <span id="wm-opacity-val">25</span>%</label>
+                    <input type="range" id="wm-opacity" min="8" max="75" value="25">
+                </div>
+            </div>
+            <div class="checkbox-group">
+                <input type="checkbox" id="wm-add-pagenum" checked>
+                <label for="wm-add-pagenum">Add Page Numbers at Bottom ("Page 1 of N")</label>
+            </div>
+            <button id="apply-wm-btn" class="btn-amber"><i class="fa-solid fa-stamp"></i> Apply &amp; Download PDF</button>
+            <p id="wm-status" class="info-text hidden"></p>
+        </div>
+    </section>
+
+    <!-- ======================================================================= -->
+    <!-- TOOL 5: PDF TO IMAGE CONVERTER                                          -->
+    <!-- ======================================================================= -->
+    <section class="container tool-panel hidden" id="tool-pdf-to-img" data-cat-label="PDF Tools">
+        <span class="tool-badge"><i class="fa-solid fa-images" style="color:var(--teal);"></i> PDF Tools • Bulk ZIP</span>
+        <h2>PDF to Image Converter</h2>
+        <input type="file" id="pdf2img-upload" accept="application/pdf" class="hidden">
+
+        <div class="upload-dashed-container" id="pdf2img-dropzone">
+            <div class="upload-icon-large"><i class="fa-solid fa-images"></i></div>
+            <h3>Upload PDF to Extract Pages</h3>
+            <p class="upload-subtext">Converts every page into separate JPG/PNG images</p>
+        </div>
+        <p id="pdf2img-file-name-display" class="file-name-display"></p>
+
+        <div id="pdf2img-options" class="workspace-box hidden">
+            <div class="row">
+                <div class="input-group">
+                    <label>Image Format</label>
+                    <select id="pdf2img-format">
+                        <option value="image/jpeg">.JPG (Smaller Size)</option>
+                        <option value="image/png">.PNG (Best Clarity)</option>
+                    </select>
+                </div>
+                <div class="input-group">
+                    <label>Resolution</label>
+                    <select id="pdf2img-scale">
+                        <option value="1.5">Normal (Fast)</option>
+                        <option value="2.0" selected>HD (Recommended)</option>
+                        <option value="3.0">Ultra HD</option>
+                    </select>
+                </div>
+            </div>
+            <button id="convert-pdf2img-btn" class="btn-teal"><i class="fa-solid fa-wand-magic-sparkles"></i> Convert Pages to Images</button>
+            <p id="pdf2img-status" class="info-text hidden"></p>
+
+            <div id="pdf2img-result" class="hidden">
+                <button id="download-all-zip-btn" class="btn-success"><i class="fa-solid fa-file-zipper"></i> Download All Pages (ZIP)</button>
+                <div id="pdf2img-grid" class="pages-grid"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ======================================================================= -->
+    <!-- TOOL 6: PDF COMPRESSOR                                                  -->
+    <!-- ======================================================================= -->
+    <section class="container tool-panel hidden" id="tool-pdf-compress" data-cat-label="PDF Tools">
+        <span class="tool-badge"><i class="fa-solid fa-compress" style="color:var(--orange);"></i> PDF Tools • Size Reducer</span>
+        <h2>PDF Resizer &amp; Compressor</h2>
+        <input type="file" id="pdf-compress-upload" accept="application/pdf" class="hidden">
+
+        <div class="upload-dashed-container" id="compress-dropzone">
+            <div class="upload-icon-large"><i class="fa-solid fa-file-zipper"></i></div>
+            <h3>Upload PDF to Reduce Size</h3>
+            <p class="upload-subtext">Compresses heavy images inside the PDF</p>
+        </div>
+        <p id="compress-file-name-display" class="file-name-display"></p>
+
+        <div id="compress-options" class="workspace-box hidden">
+            <div class="input-group">
+                <label>Compression Level</label>
+                <select id="compression-level">
+                    <option value="medium">Medium (Balanced Quality &amp; Size)</option>
+                    <option value="high">High (Smallest Size, Lower Quality)</option>
+                    <option value="low">Low (Best Quality, Minor Reduction)</option>
+                </select>
+            </div>
+            <button id="compress-pdf-btn" class="btn-compress"><i class="fa-solid fa-compress"></i> Compress PDF</button>
+            <p id="compress-status" class="info-text hidden"></p>
+            <div id="compress-result" class="hidden">
+                <p id="compress-info" class="info-text" style="color:#059669;"></p>
+                <a id="download-compressed-pdf" class="btn-link btn-success" href="" download="Compressed.pdf"><i class="fa-solid fa-download"></i> Download Compressed PDF</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- ======================================================================= -->
+    <!-- TOOL 7: PHOTO EDITOR, EXAM PRESETS, DOP STRIP & TRUE 300 DPI            -->
+    <!-- ======================================================================= -->
+    <section class="container tool-panel hidden" id="tool-photo-editor" data-cat-label="Image & Exam Tools">
+        <span class="tool-badge"><i class="fa-solid fa-id-card" style="color:var(--blue);"></i> Exam Presets • DOP Strip • True 300 DPI</span>
+        <h2>Photo Editor &amp; Exam Resizer</h2>
+
+        <div id="upload-section">
+            <input type="file" id="image-upload" accept="image/*" class="hidden">
+            <div class="upload-dashed-container" id="img-dropzone">
+                <div class="upload-icon-large"><i class="fa-regular fa-image"></i></div>
+                <h3>Click or Drag &amp; Drop Image</h3>
+                <p class="upload-subtext">Passport/Signature presets, Name &amp; Date (DOP) strip &amp; real 300 DPI metadata</p>
+            </div>
+        </div>
+
+        <div id="options-section" class="workspace-box hidden">
+            <h3>1. Quick Exam Form Presets (1-Click)</h3>
+            <div class="preset-pills" id="exam-presets">
+                <button type="button" class="preset-pill active" data-preset="custom">Free / Custom</button>
+                <button type="button" class="preset-pill" data-preset="passport">Passport (3.5×4.5cm, &lt;50KB)</button>
+                <button type="button" class="preset-pill" data-preset="ssc">SSC / UPSC (&lt;50KB)</button>
+                <button type="button" class="preset-pill" data-preset="signature">Signature (&lt;20KB)</button>
+                <button type="button" class="preset-pill" data-preset="postcard">Postcard 4×6 (&lt;200KB)</button>
+                <button type="button" class="preset-pill" data-preset="doc">Aadhaar / PAN (&lt;200KB)</button>
+            </div>
+            <div id="preset-info-banner" class="preset-note hidden"></div>
+
+            <h3>2. Crop, Rotate &amp; Adjust</h3>
+            <div class="img-container"><img id="cropper-image" src="" alt="Crop Preview"></div>
+            <div class="crop-toolbar">
+                <button type="button" id="crop-rotate-left" class="btn-secondary"><i class="fa-solid fa-rotate-left"></i> -90°</button>
+                <button type="button" id="crop-rotate-right" class="btn-secondary"><i class="fa-solid fa-rotate-right"></i> +90°</button>
+                <button type="button" id="magic-scan-btn" class="btn-teal"><i class="fa-solid fa-wand-sparkles"></i> Magic Doc Scan</button>
+                <button type="button" id="bw-scan-btn" class="btn-indigo"><i class="fa-solid fa-file-lines"></i> B&amp;W Crisp</button>
+                <button type="button" id="crop-reset-filters" class="btn-secondary"><i class="fa-solid fa-sliders"></i> Reset</button>
+            </div>
+
+            <div class="row">
+                <div class="input-group">
+                    <label>Brightness: <span id="bright-val">100</span>%</label>
+                    <input type="range" id="filter-brightness" min="0" max="200" value="100">
+                </div>
+                <div class="input-group">
+                    <label>Contrast: <span id="contrast-val">100</span>%</label>
+                    <input type="range" id="filter-contrast" min="0" max="200" value="100">
+                </div>
+                <div class="input-group">
+                    <label>Saturation: <span id="saturate-val">100</span>%</label>
+                    <input type="range" id="filter-saturate" min="0" max="200" value="100">
+                </div>
+            </div>
+
+            <div class="checkbox-group">
+                <input type="checkbox" id="enable-dop-strip">
+                <label for="enable-dop-strip"><i class="fa-solid fa-tag" style="color:var(--blue);"></i> Add Name &amp; Date (DOP) Strip at Bottom (SSC/NEET/Govt Exams)</label>
+            </div>
+            <div id="dop-fields" class="row hidden">
+                <div class="input-group">
+                    <label>Candidate Name</label>
+                    <input type="text" id="dop-name" placeholder="e.g. RAHUL KUMAR">
+                </div>
+                <div class="input-group">
+                    <label>Date of Photo (DOP)</label>
+                    <input type="date" id="dop-date">
+                </div>
+            </div>
+
+            <hr style="border:0; border-top:1px solid var(--border-color); margin:20px 0;">
+
+            <h3>3. Resize, Target KB &amp; True DPI</h3>
+            <div class="row">
+                <div class="input-group"><label>Width (px)</label><input type="number" id="img-width" min="1"></div>
+                <div class="input-group"><label>Height (px)</label><input type="number" id="img-height" min="1"></div>
+            </div>
+            <div class="checkbox-group">
+                <input type="checkbox" id="maintain-ratio">
+                <label for="maintain-ratio">Add Background Padding (Don't stretch)</label>
+            </div>
+            <div class="input-group hidden" id="bg-color-group">
+                <label>Background Color</label><input type="color" id="bg-color" value="#FFFFFF">
+            </div>
+            <div class="row">
+                <div class="input-group"><label>Target Size (KB)</label><input type="number" id="img-size" placeholder="Auto" min="5"></div>
+                <div class="input-group">
+                    <label>Format</label>
+                    <select id="img-format">
+                        <option value="image/jpeg">.JPG (Supports True DPI &amp; KB)</option>
+                        <option value="image/png">.PNG</option>
+                    </select>
+                </div>
+                <div class="input-group"><label>True DPI (JPG)</label><input type="number" id="img-dpi" value="300" min="72" max="1200"></div>
+            </div>
+            <button id="edit-btn"><i class="fa-solid fa-wand-magic-sparkles"></i> Apply &amp; Resize Photo</button>
+        </div>
+
+        <div id="result-section" class="workspace-box hidden">
+            <h3>Your Final Photo:</h3>
+            <img id="result-img" class="preview-img" src="" alt="Resized Result">
+            <p id="final-info" class="info-text"></p>
+            <a id="download-link" class="btn-link btn-success" href="" download="edited_image.jpg"><i class="fa-solid fa-download"></i> Download Photo</a>
+            <button id="reset-btn" class="btn-danger"><i class="fa-solid fa-rotate-left"></i> Edit Another Photo</button>
+        </div>
+    </section>
+
+    <!-- ======================================================================= -->
+    <!-- TOOL 8: DIGITAL SIGNATURE PAD                                           -->
+    <!-- ======================================================================= -->
+    <section class="container tool-panel hidden" id="tool-signature-pad" data-cat-label="Image & Exam Tools">
+        <span class="tool-badge"><i class="fa-solid fa-signature" style="color:var(--indigo);"></i> Draw • Transparent PNG • &lt;20KB JPG</span>
+        <h2>Digital Signature Pad</h2>
+        <div class="workspace-box" style="margin-top:0;">
+            <div class="row" style="margin-bottom:14px;">
+                <div class="input-group" style="margin-top:0;">
+                    <label>Ink Color</label>
+                    <select id="sig-color">
+                        <option value="#000000">Black Ink (Recommended)</option>
+                        <option value="#1d4ed8">Blue Ink</option>
+                        <option value="#dc2626">Red Ink</option>
+                    </select>
+                </div>
+                <div class="input-group" style="margin-top:0;">
+                    <label>Pen Thickness: <span id="sig-width-val">3</span>px</label>
+                    <input type="range" id="sig-width" min="1" max="8" value="3">
+                </div>
+            </div>
+
+            <div class="sig-canvas-wrap">
+                <canvas id="sig-canvas"></canvas>
+            </div>
+            <p class="sortable-hint" style="margin-top:8px;"><i class="fa-solid fa-pen-nib"></i> Draw your signature using mouse or touchscreen.</p>
+
+            <div class="crop-toolbar">
+                <button type="button" id="sig-undo-btn" class="btn-secondary"><i class="fa-solid fa-rotate-left"></i> Undo</button>
+                <button type="button" id="sig-clear-btn" class="btn-danger"><i class="fa-solid fa-eraser"></i> Clear Pad</button>
+            </div>
+
+            <div class="row">
+                <button type="button" id="sig-dl-png" class="btn-indigo" style="flex:1;"><i class="fa-solid fa-download"></i> Download Transparent PNG</button>
+                <button type="button" id="sig-dl-jpg" class="btn-success" style="flex:1;"><i class="fa-solid fa-file-image"></i> Exam JPG (300×100, &lt;20KB)</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- ======================================================================= -->
+    <!-- TOOL 9: BULK IMAGE FORMAT CONVERTER                                     -->
+    <!-- ======================================================================= -->
+    <section class="container tool-panel hidden" id="tool-bulk-img" data-cat-label="Image & Exam Tools">
+        <span class="tool-badge"><i class="fa-solid fa-arrows-rotate" style="color:var(--teal);"></i> WebP ↔ JPG ↔ PNG</span>
+        <h2>Bulk Image Format Converter</h2>
+        <input type="file" id="bulk-img-upload" accept="image/*" multiple class="hidden">
+
+        <div class="upload-dashed-container" id="bulk-img-dropzone">
+            <div class="upload-icon-large"><i class="fa-solid fa-arrows-rotate"></i></div>
+            <h3>Upload Multiple Images</h3>
+            <p class="upload-subtext">Convert WebP, PNG, JPG, BMP images in bulk &amp; download as ZIP</p>
+        </div>
+        <p id="bulk-img-info" class="file-name-display"></p>
+
+        <div id="bulk-img-workspace" class="workspace-box hidden">
+            <div class="row">
+                <div class="input-group">
+                    <label>Convert All To</label>
+                    <select id="bulk-target-format">
+                        <option value="image/jpeg">.JPG (Universal)</option>
+                        <option value="image/png">.PNG (Lossless)</option>
+                        <option value="image/webp">.WebP (Smallest Web Size)</option>
+                    </select>
+                </div>
+                <div class="input-group">
+                    <label>Quality: <span id="bulk-q-val">90</span>%</label>
+                    <input type="range" id="bulk-quality" min="30" max="100" value="90">
+                </div>
+            </div>
+            <button id="bulk-convert-btn" class="btn-teal"><i class="fa-solid fa-bolt"></i> Convert All Images</button>
+            <p id="bulk-status" class="info-text hidden"></p>
+            <div id="bulk-result" class="hidden">
+                <button id="bulk-zip-btn" class="btn-success"><i class="fa-solid fa-file-zipper"></i> Download All Converted (ZIP)</button>
+                <div id="bulk-grid" class="pages-grid"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ======================================================================= -->
+    <!-- TOOL 10: IMAGE TO TEXT (OCR)                                            -->
+    <!-- ======================================================================= -->
+    <section class="container tool-panel hidden" id="tool-ocr" data-cat-label="Image & Exam Tools">
+        <span class="tool-badge"><i class="fa-solid fa-font" style="color:var(--green);"></i> English + Hindi OCR</span>
+        <h2>Image to Text (OCR)</h2>
+        <input type="file" id="ocr-upload" accept="image/*" class="hidden">
+
+        <div class="upload-dashed-container" id="ocr-dropzone">
+            <div class="upload-icon-large"><i class="fa-solid fa-font"></i></div>
+            <h3>Upload Document / Notes Photo</h3>
+            <p class="upload-subtext">Extract editable text from images using AI OCR</p>
+        </div>
+        <p id="ocr-file-info" class="file-name-display"></p>
+
+        <div id="ocr-workspace" class="workspace-box hidden">
+            <div class="input-group">
+                <label>Document Language</label>
+                <select id="ocr-lang">
+                    <option value="eng">English</option>
+                    <option value="hin">Hindi (हिन्दी)</option>
+                    <option value="eng+hin">English + Hindi (Mixed)</option>
+                </select>
+            </div>
+            <button id="ocr-start-btn" class="btn-success"><i class="fa-solid fa-magnifying-glass"></i> Extract Text</button>
+            <div id="ocr-progress-wrap" class="progress-bar-wrap hidden"><div id="ocr-progress-bar" class="progress-bar-fill"></div></div>
+            <p id="ocr-status" class="info-text hidden"></p>
+
+            <div id="ocr-result-box" class="hidden" style="margin-top:16px;">
+                <label style="font-size:13px; font-weight:600; color:var(--text-secondary);">Extracted Text:</label>
+                <textarea id="ocr-output" rows="8" style="margin-top:6px;"></textarea>
+                <div class="row">
+                    <button type="button" id="ocr-copy-btn" class="btn-secondary" style="flex:1;"><i class="fa-solid fa-copy"></i> Copy Text</button>
+                    <button type="button" id="ocr-dl-txt" class="btn-success" style="flex:1;"><i class="fa-solid fa-download"></i> Download .TXT</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ======================================================================= -->
+    <!-- TOOL 11: DOCS, SLIDES & DAILY FILES TO PDF                              -->
+    <!-- ======================================================================= -->
+    <section class="container tool-panel hidden" id="tool-office-pdf" data-cat-label="Docs & Utilities">
+        <span class="tool-badge"><i class="fa-solid fa-file-powerpoint" style="color:var(--red);"></i> DOCX • PPTX • XLSX • CSV • TXT • MD • HTML</span>
+        <h2>Docs, Slides &amp; Daily Files to PDF</h2>
+        <input type="file" id="office-upload" accept=".docx,.pptx,.xlsx,.xls,.csv,.txt,.md,.html,.htm" class="hidden">
+
+        <div class="upload-dashed-container" id="office-dropzone">
+            <div class="upload-icon-large"><i class="fa-solid fa-file-circle-plus"></i></div>
+            <h3>Upload Word, PowerPoint, Excel or Text File</h3>
+            <p class="upload-subtext">Supports .docx, .pptx (Slides), .xlsx, .csv, .txt, .md &amp; .html → PDF</p>
+        </div>
+        <p id="office-file-info" class="file-name-display"></p>
+
+        <div id="office-workspace" class="workspace-box hidden">
+            <div class="row">
+                <div class="input-group">
+                    <label>Detected File Type</label>
+                    <input type="text" id="office-type-display" readonly>
+                </div>
+                <div class="input-group">
+                    <label>Output PDF Name</label>
+                    <input type="text" id="office-out-name" placeholder="Converted_Document">
+                </div>
+            </div>
+            <div id="office-slide-theme-wrap" class="input-group hidden">
+                <label>Slide PDF Theme (For .PPTX)</label>
+                <select id="office-slide-theme">
+                    <option value="clean">Clean White Presentation (16:9)</option>
+                    <option value="modern">Modern Blue Accent Header (16:9)</option>
+                    <option value="dark">Dark Executive Theme (16:9)</option>
+                </select>
+            </div>
+            <button id="office-convert-btn" class="btn-danger"><i class="fa-solid fa-file-pdf"></i> Convert &amp; Download PDF</button>
+            <p id="office-status" class="info-text hidden"></p>
+            <div id="office-preview-grid" class="pages-grid hidden"></div>
+        </div>
+    </section>
+
+    <!-- ======================================================================= -->
+    <!-- TOOL 12: FILE RENAMER & EXTENSION CHANGER                               -->
+    <!-- ======================================================================= -->
+    <section class="container tool-panel hidden" id="tool-renamer" data-cat-label="Docs & Utilities">
+        <span class="tool-badge"><i class="fa-solid fa-i-cursor" style="color:var(--purple);"></i> Single &amp; Bulk Rename</span>
+        <h2>File Renamer &amp; Extension Changer</h2>
+        <input type="file" id="renamer-upload" multiple class="hidden">
+
+        <div class="upload-dashed-container" id="renamer-dropzone">
+            <div class="upload-icon-large"><i class="fa-solid fa-i-cursor"></i></div>
+            <h3>Upload Any File(s) to Rename</h3>
+            <p class="upload-subtext">Change file names &amp; extensions individually or apply bulk prefix/extension</p>
+        </div>
+
+        <div id="renamer-workspace" class="workspace-box hidden">
+            <h3>Bulk Quick Apply (Optional)</h3>
+            <div class="row">
+                <div class="input-group"><label>Add Prefix</label><input type="text" id="rename-prefix" placeholder="e.g. Exam2026_"></div>
+                <div class="input-group"><label>Change All Extensions To</label><input type="text" id="rename-bulk-ext" placeholder="e.g. jpg, pdf, txt"></div>
+            </div>
+            <div class="action-bar" style="margin-top:12px;">
+                <button type="button" id="apply-bulk-rename-btn" class="btn-secondary btn-sm"><i class="fa-solid fa-wand-sparkles"></i> Apply Bulk Changes</button>
+                <div class="action-bar-group">
+                    <button type="button" id="renamer-add-more-btn" class="btn-secondary btn-sm"><i class="fa-solid fa-plus"></i> Add Files</button>
+                    <button type="button" id="renamer-clear-btn" class="btn-danger btn-sm"><i class="fa-solid fa-trash"></i> Clear</button>
+                </div>
+            </div>
+
+            <div id="rename-list" class="rename-list"></div>
+
+            <button id="download-all-renamed-zip" class="btn-pdf"><i class="fa-solid fa-file-zipper"></i> Download All Renamed Files (ZIP)</button>
+            <p class="info-text" style="font-size:12px; margin-top:12px;">
+                <i class="fa-solid fa-circle-info"></i> Note: Changing an extension only renames the file. Use dedicated converters for actual media/document format conversion.
+            </p>
+        </div>
+    </section>
+
+    <!-- ======================================================================= -->
+    <!-- TOOL 13: SIGN PDF DIRECTLY                                              -->
+    <!-- ======================================================================= -->
+    <section class="container tool-panel hidden" id="tool-sign-pdf" data-cat-label="PDF Tools">
+        <span class="tool-badge"><i class="fa-solid fa-file-signature" style="color:var(--blue);"></i> Draw or Upload • Drag to Place</span>
+        <h2>Sign PDF Directly</h2>
+        <input type="file" id="sign-pdf-upload" accept="application/pdf" class="hidden">
+
+        <div class="upload-dashed-container" id="sign-pdf-dropzone">
+            <div class="upload-icon-large"><i class="fa-solid fa-file-signature"></i></div>
+            <h3>Upload PDF to Sign</h3>
+            <p class="upload-subtext">Draw or upload your signature, drag it anywhere on the page &amp; save permanently</p>
+        </div>
+        <p id="sign-pdf-info" class="file-name-display"></p>
+
+        <div id="sign-pdf-workspace" class="workspace-box hidden">
+            <div class="wide-split">
+                <div style="text-align:center;">
+                    <div class="action-bar">
+                        <h3 style="margin:0;">Page Preview (Drag Signature)</h3>
+                        <div class="action-bar-group" style="align-items:center;">
+                            <button type="button" id="sign-prev-page" class="btn-secondary btn-sm"><i class="fa-solid fa-chevron-left"></i></button>
+                            <span id="sign-page-indicator" style="font-size:13px; font-weight:600;">1 / 1</span>
+                            <button type="button" id="sign-next-page" class="btn-secondary btn-sm"><i class="fa-solid fa-chevron-right"></i></button>
+                        </div>
+                    </div>
+                    <div class="pdf-sign-stage" id="pdf-sign-stage">
+                        <canvas id="sign-pdf-canvas"></canvas>
+                        <div id="sig-overlay-box" class="sig-overlay-box hidden" style="left:60%; top:72%; width:26%;">
+                            <img id="sig-overlay-img" src="" alt="Signature">
+                            <span id="sig-overlay-date" class="sig-overlay-date hidden"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <div>
+                    <h3>1. Create or Upload Signature</h3>
+                    <div class="sig-canvas-wrap" style="margin-bottom:8px;">
+                        <canvas id="mini-sig-canvas" style="display:block; width:100%; height:130px; cursor:crosshair;"></canvas>
+                    </div>
+                    <div class="crop-toolbar">
+                        <select id="mini-sig-color" style="flex:1; padding:6px;">
+                            <option value="#000000">Black Ink</option>
+                            <option value="#1d4ed8">Blue Ink</option>
+                        </select>
+                        <button type="button" id="mini-sig-apply" class="btn-indigo btn-sm"><i class="fa-solid fa-check"></i> Place</button>
+                        <button type="button" id="mini-sig-clear" class="btn-danger btn-sm"><i class="fa-solid fa-eraser"></i></button>
+                    </div>
+                    <input type="file" id="sign-img-upload" accept="image/*" class="hidden">
+                    <button type="button" id="sign-upload-img-btn" class="btn-secondary btn-sm" style="width:100%; margin-bottom:12px;">
+                        <i class="fa-solid fa-upload"></i> Or Upload Signature Image (PNG/JPG)
+                    </button>
+
+                    <h3>2. Adjust Size &amp; Stamp</h3>
+                    <div class="input-group" style="margin-top:6px;">
+                        <label>Signature Size: <span id="sig-scale-val">26</span>%</label>
+                        <input type="range" id="sig-scale-slider" min="10" max="55" value="26">
+                    </div>
+                    <div class="checkbox-group">
+                        <input type="checkbox" id="sign-add-date">
+                        <label for="sign-add-date">Add Today's Date below signature</label>
+                    </div>
+                    <button id="save-signed-pdf-btn" class="btn-success"><i class="fa-solid fa-download"></i> Save Signed PDF</button>
+                    <p id="sign-pdf-status" class="info-text hidden"></p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ======================================================================= -->
+    <!-- TOOL 14: PDF TO EDITABLE TEXT / WORD (.DOC)                             -->
+    <!-- ======================================================================= -->
+    <section class="container tool-panel hidden" id="tool-pdf-to-text" data-cat-label="PDF Tools">
+        <span class="tool-badge"><i class="fa-solid fa-file-lines" style="color:var(--green);"></i> Instant Text &amp; MS Word Export</span>
+        <h2>PDF to Editable Text / Word (.doc)</h2>
+        <input type="file" id="pdf2txt-upload" accept="application/pdf" class="hidden">
+
+        <div class="upload-dashed-container" id="pdf2txt-dropzone">
+            <div class="upload-icon-large"><i class="fa-solid fa-file-lines"></i></div>
+            <h3>Upload PDF to Extract Text</h3>
+            <p class="upload-subtext">Instantly extracts all text from digital PDFs to Copy, .TXT or .DOC</p>
+        </div>
+        <p id="pdf2txt-info" class="file-name-display"></p>
+
+        <div id="pdf2txt-workspace" class="workspace-box hidden">
+            <button id="pdf2txt-extract-btn" class="btn-success" style="margin-top:0;"><i class="fa-solid fa-bolt"></i> Extract All Text</button>
+            <p id="pdf2txt-status" class="info-text hidden"></p>
+            <div id="pdf2txt-result" class="hidden" style="margin-top:14px;">
+                <label style="font-size:13px; font-weight:600; color:var(--text-secondary);">Extracted Text (Editable):</label>
+                <textarea id="pdf2txt-output" rows="10" style="margin-top:6px;"></textarea>
+                <div class="row">
+                    <button type="button" id="pdf2txt-copy" class="btn-secondary" style="flex:1;"><i class="fa-solid fa-copy"></i> Copy Text</button>
+                    <button type="button" id="pdf2txt-dl-txt" class="btn-teal" style="flex:1;"><i class="fa-solid fa-file-lines"></i> Save .TXT</button>
+                    <button type="button" id="pdf2txt-dl-doc" class="btn-indigo" style="flex:1;"><i class="fa-solid fa-file-word"></i> Save Word (.DOC)</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ======================================================================= -->
+    <!-- TOOL 15: PASSPORT PHOTO PRINT SHEET MAKER (4x6 & A4)                    -->
+    <!-- ======================================================================= -->
+    <section class="container tool-panel hidden" id="tool-passport-sheet" data-cat-label="Image & Exam Tools">
+        <span class="tool-badge"><i class="fa-solid fa-table-cells" style="color:var(--pink);"></i> 300 DPI Studio Print Layout</span>
+        <h2>Passport Photo Print Sheet Maker</h2>
+        <input type="file" id="sheet-upload" accept="image/*" class="hidden">
+
+        <div class="upload-dashed-container" id="sheet-dropzone">
+            <div class="upload-icon-large"><i class="fa-solid fa-table-cells"></i></div>
+            <h3>Upload 1 Passport Photo (Or Press Ctrl+V)</h3>
+            <p class="upload-subtext">Automatically arranges copies onto a print-ready 4×6 inch or A4 sheet</p>
+        </div>
+        <p id="sheet-info" class="file-name-display"></p>
+
+        <div id="sheet-workspace" class="workspace-box hidden">
+            <div class="row">
+                <div class="input-group">
+                    <label>Paper Size</label>
+                    <select id="sheet-paper">
+                        <option value="4x6">4 × 6 inch (Studio Photo Paper)</option>
+                        <option value="a4">A4 Sheet (210 × 297 mm)</option>
+                    </select>
+                </div>
+                <div class="input-group">
+                    <label>Photo Size</label>
+                    <select id="sheet-photo-size">
+                        <option value="35x45">Indian Passport (3.5 × 4.5 cm)</option>
+                        <option value="2x2">US / Visa Square (2 × 2 inch)</option>
+                    </select>
+                </div>
+                <div class="input-group">
+                    <label>Number of Copies</label>
+                    <select id="sheet-copies">
+                        <option value="auto" selected>Auto-Fill Full Sheet</option>
+                        <option value="6">6 Copies</option>
+                        <option value="8">8 Copies</option>
+                        <option value="12">12 Copies</option>
+                        <option value="20">20 Copies</option>
+                        <option value="30">30 Copies</option>
+                    </select>
+                </div>
+            </div>
+            <div class="checkbox-group">
+                <input type="checkbox" id="sheet-cut-border" checked>
+                <label for="sheet-cut-border">Add Thin Gray Cutting Border Around Each Photo</label>
+            </div>
+            <button id="generate-sheet-btn" class="btn-pink"><i class="fa-solid fa-table-cells"></i> Generate 300 DPI Print Sheet</button>
+
+            <div id="sheet-result" class="hidden" style="margin-top:18px; text-align:center;">
+                <img id="sheet-preview-img" class="preview-img" style="border:1px solid var(--border-strong); max-height:420px;" alt="Print Sheet Preview">
+                <p id="sheet-result-info" class="info-text"></p>
+                <div class="row">
+                    <a id="sheet-dl-jpg" class="btn-link btn-success" style="flex:1;" href="" download="Passport_Sheet_300DPI.jpg"><i class="fa-solid fa-image"></i> Download HD JPG (300 DPI)</a>
+                    <button type="button" id="sheet-dl-pdf" class="btn-pdf" style="flex:1;"><i class="fa-solid fa-file-pdf"></i> Download Print PDF</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ======================================================================= -->
+    <!-- TOOL 16: QR CODE GENERATOR (LINK, UPI, WI-FI)                           -->
+    <!-- ======================================================================= -->
+    <section class="container tool-panel hidden" id="tool-qr-gen" data-cat-label="Docs & Utilities">
+        <span class="tool-badge"><i class="fa-solid fa-qrcode" style="color:var(--blue);"></i> Website • UPI Payment • Wi-Fi</span>
+        <h2>QR Code Generator</h2>
+
+        <div class="workspace-box" style="margin-top:0;">
+            <div class="wide-split">
+                <div>
+                    <div class="input-group" style="margin-top:0;">
+                        <label>QR Code Type</label>
+                        <select id="qr-type">
+                            <option value="text">Website URL / Plain Text</option>
+                            <option value="upi">UPI Payment QR (GPay / PhonePe / Paytm)</option>
+                            <option value="wifi">Wi-Fi Auto-Connect QR</option>
+                        </select>
+                    </div>
+
+                    <div id="qr-fields-text" class="input-group">
+                        <label>Enter URL or Text</label>
+                        <textarea id="qr-text-input" rows="3" placeholder="https://yourwebsite.com or any text..."></textarea>
+                    </div>
+
+                    <div id="qr-fields-upi" class="hidden">
+                        <div class="input-group"><label>UPI ID (VPA)</label><input type="text" id="qr-upi-id" placeholder="e.g. name@okaxis or 9876543210@ybl"></div>
+                        <div class="row">
+                            <div class="input-group"><label>Payee / Shop Name</label><input type="text" id="qr-upi-name" placeholder="e.g. Rahul Enterprises"></div>
+                            <div class="input-group"><label>Amount ₹ (Optional)</label><input type="number" id="qr-upi-amt" placeholder="Leave blank for any"></div>
+                        </div>
+                    </div>
+
+                    <div id="qr-fields-wifi" class="hidden">
+                        <div class="input-group"><label>Wi-Fi Network Name (SSID)</label><input type="text" id="qr-wifi-ssid" placeholder="MyHomeWiFi"></div>
+                        <div class="row">
+                            <div class="input-group"><label>Password</label><input type="text" id="qr-wifi-pass" placeholder="Wi-Fi Password"></div>
+                            <div class="input-group">
+                                <label>Security</label>
+                                <select id="qr-wifi-sec"><option value="WPA">WPA/WPA2</option><option value="WEP">WEP</option><option value="nopass">Open (No Password)</option></select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="input-group"><label>QR Color</label><input type="color" id="qr-color-dark" value="#0f172a"></div>
+                        <div class="input-group"><label>Background</label><input type="color" id="qr-color-light" value="#ffffff"></div>
+                    </div>
+
+                    <button id="qr-generate-btn" class="btn-indigo"><i class="fa-solid fa-qrcode"></i> Generate QR Code</button>
+                </div>
+
+                <div style="text-align:center;">
+                    <h3 style="text-align:center;">Live QR Preview</h3>
+                    <div id="qr-output-box" class="qr-output-box">
+                        <p style="color:var(--text-muted); font-size:13px; margin:0;">Enter details &amp; click Generate</p>
+                    </div>
+                    <button id="qr-download-btn" class="btn-success hidden"><i class="fa-solid fa-download"></i> Download HD PNG</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+</main>
+
+<!-- ================= PROFESSIONAL FOOTER ================= -->
+<footer class="site-footer">
+    <div class="privacy-badge">
+        <i class="fa-solid fa-shield-halved"></i> 100% Client-Side Processing — Your files never leave your device
+    </div>
+    <div class="kbd-hint">
+        <span><kbd>/</kbd> Search Tools</span>
+        <span><kbd>Ctrl</kbd>+<kbd>V</kbd> Paste Image</span>
+        <span><kbd>Esc</kbd> Back / Close Menu</span>
+    </div>
+    <div>
+        <strong>Ultimate Multi-Tool Pro</strong> • 16 Free Browser Tools (PDF, Image, Exam, QR &amp; Office Suite)
+    </div>
+</footer>
+
+<!-- Offscreen Render Stage for Office/Docs to PDF -->
+<div id="render-stage"></div>
+
+<!-- ================= MODULAR JAVASCRIPT FILES ================= -->
+<!-- 1. Core UI, Navigation, Search, Theme, Paste & Shared Helpers -->
+<script src="script1.js"></script>
+<!-- 2. All 8 PDF Tools -->
+<script src="script2.js"></script>
+<!-- 3. All 5 Image & Exam Form Tools -->
+<script src="script3.js"></script>
+<!-- 4. Docs/Slides to PDF, File Renamer & QR Code Generator -->
+<script src="script4.js"></script>
+
+</body>
+</html>
